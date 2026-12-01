@@ -24,3 +24,11 @@
 - Initialized the local Git repository on `main` to track the working scaffold before starting feature development.
 - Reviewed the staged files and ran `git diff --cached --check`. The initial snapshot contains the application source, configuration, lockfile, and project documentation.
 - Connected the local repository to the private GitHub repository and pushed `main`. Verified that `origin/main` on GitHub matched the initial local commit.
+
+## 2026-12-01 — Learning session list
+
+- Added the `LearningSession` model, an EF Core SQLite context, and an initial migration that inserts three English sample sessions. The API applies the migration at startup so a fresh local checkout has data to display.
+- Added `GET /api/sessions` to read sessions in chronological order and return their start times in UTC.
+- Added a responsive list of Material UI cards that fetches sessions from the API, formats dates and times in English, and handles loading, empty, and error states.
+- Documented local database creation and added the project rule for English UI text and sample data and source files without code comments.
+- Built both projects and verified the migration, the API through Vite, and the rendered list. Using a temporary database, changed a session and confirmed its new title and sort order after a page reload. Also verified the empty and unavailable API messages in the browser.

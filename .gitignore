@@ -3,3 +3,5 @@
 **/obj/
 **/node_modules/
 client/dist/
+api/skillcircle.db
+api/skillcircle.db-*

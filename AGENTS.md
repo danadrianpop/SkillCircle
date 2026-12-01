@@ -2,9 +2,10 @@
 
 1. Scrie codul și documentația în engleză. În `AGENTS.md` poți scrie în română.
 2. Alege cea mai simplă soluție care îndeplinește cerința și evită codul inutil.
-3. Explică fiecare pas făcut, ce ai schimbat și de ce. La schimbările în React, explică și conceptele folosite, presupunând că sunt noi pentru mine.
+3. Explică fiecare pas făcut, ce ai schimbat și de ce. Am experiență cu Angular și învăț React. De fiecare dată când adaugi sau modifici cod React, explică pe scurt ce face și de ce îl folosim. Când ajută, fă o paralelă cu Angular și explică unde diferă comportamentul.
 4. Dă interfeței SkillCircle o identitate vizuală proprie, cât mai distinctă de Reactivities.
 5. Folosește obiectivul de mai jos pentru a ghida deciziile și verifică pe parcurs ce puncte sunt îndeplinite și ce mai rămâne de făcut.
+6. Nu adăuga comentarii în cod, inclusiv în fișierele sursă generate. Scrie textele interfeței și datele demonstrative în engleză.
 
 ## Obiectivul proiectului
 
@@ -32,4 +33,4 @@ The scaffold was verified with Node.js 24, the .NET 11 SDK, and the ASP.NET Core
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`. Vite forwards `/api` requests to the API. The home page shows `API connected` when both servers are running.
+Open `http://127.0.0.1:5173` to see the learning sessions. Vite forwards `/api` requests to the API. On first startup, the API creates `api/skillcircle.db` and applies the initial migration, which adds three sample sessions.

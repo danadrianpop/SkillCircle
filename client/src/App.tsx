@@ -1,25 +1,7 @@
 import { Box, CssBaseline, Stack, Typography } from '@mui/material';
-import { useEffect, useState } from 'react';
+import SessionList from './sessions/SessionList';
 
 export default function App() {
-  const [apiStatus, setApiStatus] = useState('Checking API connection…');
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    fetch('/api/health', { signal: controller.signal })
-      .then((response) => {
-        setApiStatus(response.status === 204 ? 'API connected' : 'API unavailable');
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setApiStatus('API unavailable');
-        }
-      });
-
-    return () => controller.abort();
-  }, []);
-
   return (
     <>
       <CssBaseline />
@@ -27,27 +9,36 @@ export default function App() {
         component="main"
         sx={{
           minHeight: '100dvh',
-          display: 'grid',
-          alignItems: 'center',
           backgroundColor: '#f6f3eb',
           color: '#19382c',
-          px: { xs: 3, sm: 8 },
-          py: 8,
+          px: { xs: 3, sm: 5, md: 8 },
+          py: { xs: 5, md: 9 },
         }}
       >
-        <Stack spacing={3} sx={{ width: '100%', maxWidth: 840, mx: 'auto' }}>
-          <Typography
-            component="h1"
-            sx={{ fontFamily: 'Georgia, serif', fontSize: 'clamp(2.75rem, 10vw, 6.5rem)', lineHeight: 1 }}
+        <Stack spacing={{ xs: 4, md: 6 }} sx={{ maxWidth: 1120, mx: 'auto' }}>
+          <Stack component="header" spacing={1.5}>
+            <Typography
+              component="h1"
+              sx={{ fontFamily: 'Georgia, serif', fontSize: 'clamp(2.75rem, 8vw, 5.5rem)', lineHeight: 1 }}
+            >
+              SkillCircle
+            </Typography>
+            <Typography sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>
+              Internal learning and knowledge-sharing sessions.
+            </Typography>
+          </Stack>
+
+          <Stack
+            component="section"
+            aria-labelledby="learning-sessions-heading"
+            spacing={2.5}
+            sx={{ pt: 3, borderTop: '1px solid #c8d0c4' }}
           >
-            SkillCircle
-          </Typography>
-          <Typography sx={{ fontSize: { xs: '1.125rem', sm: '1.375rem' } }}>
-            Internal learning and knowledge-sharing sessions.
-          </Typography>
-          <Typography role="status" variant="body2" sx={{ pt: 3, borderTop: '1px solid #c8d0c4' }}>
-            {apiStatus}
-          </Typography>
+            <Typography component="h2" id="learning-sessions-heading" variant="h5" sx={{ fontWeight: 700 }}>
+              Learning sessions
+            </Typography>
+            <SessionList />
+          </Stack>
         </Stack>
       </Box>
     </>
