@@ -19,7 +19,8 @@
 - Confirmed that Vite started and served both the home page and the React module.
 - Updated the startup instructions to distinguish daily use of `npm run dev` from dependency installation and to stop Vite before reinstalling.
 
-## 2026-12-01 — Git setup
+## 2026-12-01 — Git and GitHub setup
 
 - Initialized the local Git repository on `main` to track the working scaffold before starting feature development.
 - Reviewed the staged files and ran `git diff --cached --check`. The initial snapshot contains the application source, configuration, lockfile, and project documentation.
+- Connected the local repository to the private GitHub repository and pushed `main`. Verified that `origin/main` on GitHub matched the initial local commit.
