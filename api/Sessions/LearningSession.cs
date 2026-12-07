@@ -7,4 +7,5 @@ public sealed class LearningSession
     public required string Description { get; set; }
     public DateTime StartsAtUtc { get; set; }
     public int DurationMinutes { get; set; }
+    public string? Agenda { get; set; }
 }

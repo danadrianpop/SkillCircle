@@ -7,6 +7,7 @@ type LearningSession = {
   description: string;
   startsAtUtc: string;
   durationMinutes: number;
+  agenda?: string | null;
 };
 
 type SessionListState =
@@ -27,7 +28,7 @@ const sessionTime = new Intl.DateTimeFormat('en-GB', {
   timeZoneName: 'short',
 });
 
-export default function SessionList() {
+export default function SessionList({ refreshVersion }: { refreshVersion: number }) {
   const [state, setState] = useState<SessionListState>({ status: 'loading' });
 
   useEffect(() => {
@@ -51,7 +52,7 @@ export default function SessionList() {
 
     void loadSessions();
     return () => controller.abort();
-  }, []);
+  }, [refreshVersion]);
 
   if (state.status === 'loading') {
     return <Typography role="status">Loading sessions…</Typography>;
@@ -100,6 +101,16 @@ export default function SessionList() {
               <Typography variant="body2" sx={{ pt: 1.5, borderTop: '1px solid #c8d0c4' }}>
                 {sessionTime.format(startsAt)} · {session.durationMinutes} min
               </Typography>
+              {session.agenda && (
+                <Box component="details">
+                  <Typography component="summary" variant="body2" sx={{ cursor: 'pointer', fontWeight: 700 }}>
+                    View agenda
+                  </Typography>
+                  <Typography variant="body2" sx={{ mt: 1, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                    {session.agenda}
+                  </Typography>
+                </Box>
+              )}
             </Stack>
           </Paper>
         );

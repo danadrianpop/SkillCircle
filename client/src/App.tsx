@@ -1,5 +1,5 @@
 import { Box, CssBaseline, Stack, Typography } from '@mui/material';
-import SessionList from './sessions/SessionList';
+import LearningSessions from './sessions/LearningSessions';
 
 export default function App() {
   return (
@@ -28,17 +28,7 @@ export default function App() {
             </Typography>
           </Stack>
 
-          <Stack
-            component="section"
-            aria-labelledby="learning-sessions-heading"
-            spacing={2.5}
-            sx={{ pt: 3, borderTop: '1px solid #c8d0c4' }}
-          >
-            <Typography component="h2" id="learning-sessions-heading" variant="h5" sx={{ fontWeight: 700 }}>
-              Learning sessions
-            </Typography>
-            <SessionList />
-          </Stack>
+          <LearningSessions />
         </Stack>
       </Box>
     </>
