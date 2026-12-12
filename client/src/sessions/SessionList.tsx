@@ -1,5 +1,6 @@
 import { Alert, Box, Paper, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
+import { formatDuration } from './sessionDuration';
 
 type LearningSession = {
   id: number;
@@ -42,7 +43,9 @@ export default function SessionList({ refreshVersion }: { refreshVersion: number
         }
 
         const sessions: LearningSession[] = await response.json();
-        setState({ status: 'loaded', sessions });
+        if (!controller.signal.aborted) {
+          setState({ status: 'loaded', sessions });
+        }
       } catch {
         if (!controller.signal.aborted) {
           setState({ status: 'error' });
@@ -99,7 +102,7 @@ export default function SessionList({ refreshVersion }: { refreshVersion: number
                 <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{session.description}</Typography>
               </Stack>
               <Typography variant="body2" sx={{ pt: 1.5, borderTop: '1px solid #c8d0c4' }}>
-                {sessionTime.format(startsAt)} · {session.durationMinutes} min
+                {sessionTime.format(startsAt)} · {formatDuration(session.durationMinutes)}
               </Typography>
               {session.agenda && (
                 <Box component="details">

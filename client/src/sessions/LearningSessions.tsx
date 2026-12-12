@@ -1,15 +1,46 @@
+import { HubConnectionBuilder, HubConnectionState, type HubConnection } from '@microsoft/signalr';
 import { Alert, Button, Stack, Typography } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import CreateSessionForm from './CreateSessionForm';
 import SessionList from './SessionList';
 
 export default function LearningSessions() {
   const [formStatus, setFormStatus] = useState<'closed' | 'open' | 'created'>('closed');
   const [listVersion, setListVersion] = useState(0);
+  const connectionRef = useRef<HubConnection | null>(null);
+
+  useEffect(() => {
+    const connection = new HubConnectionBuilder()
+      .withUrl('/api/sessions/hub')
+      .withAutomaticReconnect()
+      .build();
+    connectionRef.current = connection;
+
+    function refreshSessions() {
+      if (connectionRef.current === connection) {
+        setListVersion((version) => version + 1);
+      }
+    }
+
+    connection.on('SessionCreated', refreshSessions);
+    connection.onreconnected(refreshSessions);
+    void connection.start().then(refreshSessions).catch((error: unknown) => {
+      if (connectionRef.current === connection) {
+        console.warn('Could not connect to live session updates.', error);
+      }
+    });
+
+    return () => {
+      connectionRef.current = null;
+      void connection.stop();
+    };
+  }, []);
 
   function handleCreated() {
     setFormStatus('created');
-    setListVersion((version) => version + 1);
+    if (connectionRef.current?.state !== HubConnectionState.Connected) {
+      setListVersion((version) => version + 1);
+    }
   }
 
   return (

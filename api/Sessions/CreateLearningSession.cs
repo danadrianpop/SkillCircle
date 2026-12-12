@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.SignalR;
 using SkillCircle.Api.Data;
 
 namespace SkillCircle.Api.Sessions;
@@ -8,6 +9,7 @@ internal static class CreateLearningSession
     public static async Task<Results<Created<LearningSession>, ValidationProblem>> HandleAsync(
         CreateLearningSessionRequest request,
         SkillCircleDbContext database,
+        IHubContext<SessionsHub, ISessionsClient> hub,
         CancellationToken cancellationToken)
     {
         var title = request.Title?.Trim() ?? string.Empty;
@@ -52,6 +54,7 @@ internal static class CreateLearningSession
 
         database.LearningSessions.Add(session);
         await database.SaveChangesAsync(cancellationToken);
+        await hub.Clients.All.SessionCreated();
 
         return TypedResults.Created((string?)null, session);
     }

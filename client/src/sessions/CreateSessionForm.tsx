@@ -1,5 +1,6 @@
 import { Alert, Button, Paper, Stack, TextField, Typography } from '@mui/material';
 import { useState, type SubmitEvent } from 'react';
+import { getMaxDuration, parseDuration, type DurationUnit } from './sessionDuration';
 
 type CreateSessionFormProps = {
   onCancel: () => void;
@@ -10,7 +11,8 @@ type SessionDraft = {
   title: string;
   description: string;
   startsAtLocal: string;
-  durationMinutes: string;
+  duration: string;
+  durationUnit: DurationUnit;
   agenda: string;
 };
 
@@ -21,6 +23,15 @@ type SessionErrors = {
   durationMinutes?: string[];
 };
 
+const errorFieldForDraft: Record<keyof SessionDraft, keyof SessionErrors | undefined> = {
+  title: 'title',
+  description: 'description',
+  startsAtLocal: 'startsAtUtc',
+  duration: 'durationMinutes',
+  durationUnit: 'durationMinutes',
+  agenda: undefined,
+};
+
 type SessionAction = 'save' | 'generate';
 
 type SessionValidation = {
@@ -28,26 +39,31 @@ type SessionValidation = {
   errors: SessionErrors;
 };
 
-const maxDurationMinutes = 2_147_483_647;
 const agendaRequestError = 'We couldn’t generate an agenda. Try again or choose another provider.';
 
-function parseDuration(value: string) {
-  const minutes = Number(value);
-  return Number.isInteger(minutes) && minutes > 0 && minutes <= maxDurationMinutes ? minutes : null;
+function getDurationError({ duration, durationUnit }: SessionDraft) {
+  if (parseDuration(duration, durationUnit) !== null) {
+    return undefined;
+  }
+
+  const maximum = getMaxDuration(durationUnit);
+  return Number(duration) > maximum
+    ? `Enter at most ${maximum.toLocaleString('en-US')} ${durationUnit}.`
+    : `Enter a positive whole number of ${durationUnit}.`;
 }
 
-function validateField(field: keyof SessionErrors, value: string, action: SessionAction) {
+function validateField(field: keyof SessionErrors, draft: SessionDraft, action: SessionAction) {
   if (field === 'durationMinutes') {
-    return parseDuration(value) === null ? 'Enter a positive whole number of minutes.' : undefined;
+    return getDurationError(draft);
   }
 
   if (field === 'startsAtUtc') {
-    return action === 'save' && !(new Date(value).getTime() > Date.now())
+    return action === 'save' && !(new Date(draft.startsAtLocal).getTime() > Date.now())
       ? 'Choose a start date and time in the future.'
       : undefined;
   }
 
-  const length = value.trim().length;
+  const length = draft[field].trim().length;
   if (action === 'save') {
     return length === 0 ? `Enter a ${field}.` : undefined;
   }
@@ -63,7 +79,8 @@ export default function CreateSessionForm({ onCancel, onCreated }: CreateSession
     title: '',
     description: '',
     startsAtLocal: '',
-    durationMinutes: '',
+    duration: '',
+    durationUnit: 'minutes',
     agenda: '',
   });
   const [provider, setProvider] = useState('mistral');
@@ -77,22 +94,23 @@ export default function CreateSessionForm({ onCancel, onCreated }: CreateSession
   const sessionInput = {
     title: draft.title,
     description: draft.description,
-    durationMinutes: parseDuration(draft.durationMinutes),
+    durationMinutes: parseDuration(draft.duration, draft.durationUnit),
   };
 
-  function updateField(field: keyof SessionDraft, value: string) {
-    setDraft((current) => ({ ...current, [field]: value }));
-    if (field === 'agenda') {
+  function updateField<Field extends keyof SessionDraft>(field: Field, value: SessionDraft[Field]) {
+    const nextDraft = { ...draft, [field]: value };
+    setDraft(nextDraft);
+    const errorField = errorFieldForDraft[field];
+    if (!errorField) {
       return;
     }
 
-    const errorField = field === 'startsAtLocal' ? 'startsAtUtc' : field;
     setValidation((current) => {
       if (!current) {
         return current;
       }
 
-      const message = validateField(errorField, value, current.action);
+      const message = validateField(errorField, nextDraft, current.action);
       const nextErrors = { ...current.errors };
       if (message) {
         nextErrors[errorField] = [message];
@@ -230,18 +248,34 @@ export default function CreateSessionForm({ onCancel, onCreated }: CreateSession
             disabled={isBusy}
             slotProps={{ inputLabel: { shrink: true } }}
           />
-          <TextField
-            fullWidth
-            required
-            type="number"
-            label="Duration (minutes)"
-            value={draft.durationMinutes}
-            onChange={(event) => updateField('durationMinutes', event.target.value)}
-            error={Boolean(errors.durationMinutes)}
-            helperText={errors.durationMinutes?.[0]}
-            disabled={isBusy}
-            slotProps={{ htmlInput: { min: 1, max: maxDurationMinutes, step: 1 } }}
-          />
+          <Stack direction="row" spacing={1} sx={{ width: '100%' }}>
+            <TextField
+              fullWidth
+              required
+              type="number"
+              label="Duration"
+              value={draft.duration}
+              onChange={(event) => updateField('duration', event.target.value)}
+              error={Boolean(errors.durationMinutes)}
+              helperText={errors.durationMinutes && (getDurationError(draft) ?? errors.durationMinutes[0])}
+              disabled={isBusy}
+              slotProps={{ htmlInput: { min: 1, max: getMaxDuration(draft.durationUnit), step: 1 } }}
+            />
+            <TextField
+              id="duration-unit"
+              select
+              label="Unit"
+              value={draft.durationUnit}
+              onChange={(event) => updateField('durationUnit', event.target.value as DurationUnit)}
+              disabled={isBusy}
+              slotProps={{ select: { native: true } }}
+              sx={{ minWidth: 105 }}
+            >
+              <option value="minutes">Minutes</option>
+              <option value="hours">Hours</option>
+              <option value="days">Days</option>
+            </TextField>
+          </Stack>
         </Stack>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
           <TextField

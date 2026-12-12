@@ -6,6 +6,7 @@ namespace SkillCircle.Api.Sessions.Agenda;
 internal sealed class AgendaEndpoint(HttpClient client, IConfiguration configuration, ILogger<AgendaEndpoint> logger)
 {
     private const int MaxOutputTokens = 600;
+    private const int MinutesPerDay = 24 * 60;
 
     public async Task<IResult> GenerateAsync(GenerateAgendaRequest request, CancellationToken cancellationToken)
     {
@@ -58,10 +59,18 @@ internal sealed class AgendaEndpoint(HttpClient client, IConfiguration configura
                 statusCode: StatusCodes.Status503ServiceUnavailable);
         }
 
+        var fullDays = durationMinutes / MinutesPerDay;
+        var remainingMinutes = durationMinutes % MinutesPerDay;
+        var duration = fullDays switch
+        {
+            0 => $"{durationMinutes} minutes",
+            _ when remainingMinutes == 0 => $"Exactly {fullDays} full workshop {(fullDays == 1 ? "day" : "days")}",
+            _ => $"Exactly {fullDays + 1} workshop days, with at most {remainingMinutes} minutes on the final day"
+        };
         var sessionDetails = $"""
             Title: {title}
             Description: {description}
-            Duration: {durationMinutes} minutes
+            Duration: {duration}
             """;
 
         try
