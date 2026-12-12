@@ -27,6 +27,25 @@ public sealed class SessionsController(SkillCircleDbContext database) : Controll
         CancellationToken cancellationToken) =>
         CreateLearningSession.HandleAsync(request, database, hub, cancellationToken);
 
+    [HttpDelete("{id:int}")]
+    public async Task<Results<NoContent, NotFound>> DeleteSession(
+        int id,
+        [FromServices] IHubContext<SessionsHub, ISessionsClient> hub,
+        CancellationToken cancellationToken)
+    {
+        var deletedCount = await database.LearningSessions
+            .Where(session => session.Id == id)
+            .ExecuteDeleteAsync(cancellationToken);
+
+        if (deletedCount == 0)
+        {
+            return TypedResults.NotFound();
+        }
+
+        await hub.Clients.All.SessionDeleted();
+        return TypedResults.NoContent();
+    }
+
     [HttpPost("agenda")]
     public Task<IResult> GenerateAgenda(
         [FromBody] GenerateAgendaRequest request,

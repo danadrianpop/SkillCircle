@@ -2,11 +2,13 @@ import { HubConnectionBuilder, HubConnectionState, type HubConnection } from '@m
 import { Alert, Button, Stack, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import CreateSessionForm from './CreateSessionForm';
+import DeleteSessionDialog, { type SessionToDelete } from './DeleteSessionDialog';
 import SessionList from './SessionList';
 
 export default function LearningSessions() {
   const [formStatus, setFormStatus] = useState<'closed' | 'open' | 'created'>('closed');
   const [listVersion, setListVersion] = useState(0);
+  const [sessionToDelete, setSessionToDelete] = useState<SessionToDelete | null>(null);
   const connectionRef = useRef<HubConnection | null>(null);
 
   useEffect(() => {
@@ -23,6 +25,7 @@ export default function LearningSessions() {
     }
 
     connection.on('SessionCreated', refreshSessions);
+    connection.on('SessionDeleted', refreshSessions);
     connection.onreconnected(refreshSessions);
     void connection.start().then(refreshSessions).catch((error: unknown) => {
       if (connectionRef.current === connection) {
@@ -36,11 +39,21 @@ export default function LearningSessions() {
     };
   }, []);
 
-  function handleCreated() {
-    setFormStatus('created');
-    if (connectionRef.current?.state !== HubConnectionState.Connected) {
+  function refreshAfterChange(forceRefresh = false) {
+    if (forceRefresh || connectionRef.current?.state !== HubConnectionState.Connected) {
       setListVersion((version) => version + 1);
     }
+  }
+
+  function handleCreated() {
+    setFormStatus('created');
+    refreshAfterChange();
+  }
+
+  function handleDeleted(alreadyDeleted: boolean) {
+    setSessionToDelete(null);
+    setFormStatus((status) => status === 'created' ? 'closed' : status);
+    refreshAfterChange(alreadyDeleted);
   }
 
   return (
@@ -66,7 +79,14 @@ export default function LearningSessions() {
       )}
       {formStatus === 'created' && <Alert severity="success" role="status">Session created.</Alert>}
 
-      <SessionList refreshVersion={listVersion} />
+      <SessionList refreshVersion={listVersion} onDelete={setSessionToDelete} />
+      {sessionToDelete && (
+        <DeleteSessionDialog
+          session={sessionToDelete}
+          onClose={() => setSessionToDelete(null)}
+          onDeleted={handleDeleted}
+        />
+      )}
     </Stack>
   );
 }
