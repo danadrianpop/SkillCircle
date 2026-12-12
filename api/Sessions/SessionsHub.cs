@@ -7,6 +7,6 @@ public interface ISessionsClient
     Task SessionCreated();
 }
 
-internal sealed class SessionsHub : Hub<ISessionsClient>
+public sealed class SessionsHub : Hub<ISessionsClient>
 {
 }

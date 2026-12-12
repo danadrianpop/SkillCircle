@@ -13,6 +13,7 @@ var connectionString = builder.Configuration.GetConnectionString("SkillCircle")
     }.ToString();
 
 builder.Services.AddDbContext<SkillCircleDbContext>(options => options.UseSqlite(connectionString));
+builder.Services.AddControllers();
 builder.Services.AddSignalR();
 builder.Services.AddHttpClient<AgendaEndpoint>(client => client.Timeout = TimeSpan.FromSeconds(30))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
@@ -26,18 +27,7 @@ await using (var scope = app.Services.CreateAsyncScope())
 }
 
 app.MapGet("/api/health", () => Results.NoContent());
-
-app.MapGet("/api/sessions", (SkillCircleDbContext database, CancellationToken cancellationToken) =>
-    database.LearningSessions
-        .AsNoTracking()
-        .OrderBy(session => session.StartsAtUtc)
-        .ThenBy(session => session.Id)
-        .ToListAsync(cancellationToken));
-
-app.MapPost("/api/sessions", CreateLearningSession.HandleAsync);
+app.MapControllers();
 app.MapHub<SessionsHub>("/api/sessions/hub");
-app.MapPost("/api/sessions/agenda",
-    (GenerateAgendaRequest request, AgendaEndpoint endpoint, CancellationToken cancellationToken) =>
-        endpoint.GenerateAsync(request, cancellationToken));
 
 app.Run();

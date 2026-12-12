@@ -60,7 +60,7 @@ internal static class CreateLearningSession
     }
 }
 
-internal sealed record CreateLearningSessionRequest(
+public sealed record CreateLearningSessionRequest(
     string? Title,
     string? Description,
     DateTimeOffset? StartsAtUtc,

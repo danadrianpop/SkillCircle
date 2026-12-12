@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace SkillCircle.Api.Sessions.Agenda;
 
-internal sealed class AgendaEndpoint(HttpClient client, IConfiguration configuration, ILogger<AgendaEndpoint> logger)
+public sealed class AgendaEndpoint(HttpClient client, IConfiguration configuration, ILogger<AgendaEndpoint> logger)
 {
     private const int MaxOutputTokens = 600;
     private const int MinutesPerDay = 24 * 60;
@@ -123,4 +123,4 @@ internal sealed class AgendaEndpoint(HttpClient client, IConfiguration configura
         statusCode: StatusCodes.Status502BadGateway);
 }
 
-internal sealed record GenerateAgendaRequest(string? Provider, string? Title, string? Description, int? DurationMinutes);
+public sealed record GenerateAgendaRequest(string? Provider, string? Title, string? Description, int? DurationMinutes);
