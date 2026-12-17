@@ -93,7 +93,7 @@ export default function SessionList({ refreshVersion, onDelete }: SessionListPro
   past.reverse();
 
   return (
-    <Stack spacing={2}>
+    <Stack spacing={3} useFlexGap>
       <Stack component="section" aria-labelledby="current-sessions-heading" spacing={1.5}>
         <Typography component="h3" id="current-sessions-heading" variant="h6" fontWeight={700}>
           Current &amp; upcoming
